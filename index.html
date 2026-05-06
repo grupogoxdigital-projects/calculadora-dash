@@ -1,0 +1,1627 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Digital · Calculadora de Projeção de Lançamento</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Sora:wght@300;400;500;600;700;800&display=swap" rel="stylesheet">
+<style>
+  :root {
+    /* Brand colors — Digital (Grupo GoX) */
+    --brand-red: #ea4128;
+    --brand-red-soft: rgba(234, 65, 40, 0.12);
+    --brand-white: #d7ddda;
+    --brand-black: #1a1a1a;
+
+    /* Dark theme (default) */
+    --bg: #0e0e10;
+    --bg-card: #1a1a1d;
+    --bg-elevated: #25252a;
+    --bg-input: #0e0e10;
+    --text: #f5f5f7;
+    --text-2: #a1a1aa;
+    --text-3: #6b6b70;
+    --border: #2a2a2f;
+    --border-2: #3a3a40;
+    --accent: var(--brand-red);
+    --accent-hover: #ff5a3d;
+    --success: #1d9e75;
+    --warning: #ba7517;
+    --danger: #a32d2d;
+    --info: #185fa5;
+
+    --radius-sm: 6px;
+    --radius-md: 10px;
+    --radius-lg: 14px;
+    --radius-xl: 20px;
+
+    --shadow: 0 4px 16px rgba(0,0,0,0.3);
+  }
+
+  body[data-theme="light"] {
+    --bg: #f5f5f7;
+    --bg-card: #ffffff;
+    --bg-elevated: var(--brand-white);
+    --bg-input: #ffffff;
+    --text: var(--brand-black);
+    --text-2: #4a4a4f;
+    --text-3: #8b8b90;
+    --border: #d7ddda;
+    --border-2: #b8c0bc;
+    --shadow: 0 4px 16px rgba(0,0,0,0.08);
+  }
+
+  * { margin: 0; padding: 0; box-sizing: border-box; }
+
+  body {
+    font-family: 'Sora', -apple-system, BlinkMacSystemFont, system-ui, sans-serif;
+    background: var(--bg);
+    color: var(--text);
+    line-height: 1.5;
+    -webkit-font-smoothing: antialiased;
+    transition: background 0.2s, color 0.2s;
+  }
+
+  .app { max-width: 1200px; margin: 0 auto; padding: 16px 16px 60px; }
+
+  /* ============= HEADER ============= */
+  .topbar {
+    display: flex;
+    align-items: center;
+    justify-content: space-between;
+    gap: 16px;
+    padding: 16px 20px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+    flex-wrap: wrap;
+  }
+  .brand-block { display: flex; align-items: center; gap: 12px; }
+  .brand-logo {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    width: 48px;
+    height: 48px;
+    background: var(--brand-red);
+    border-radius: var(--radius-md);
+    flex-shrink: 0;
+  }
+  .brand-logo svg { width: 28px; height: 28px; }
+  .brand-text { display: flex; flex-direction: column; line-height: 1.1; }
+  .brand-name {
+    font-size: 22px;
+    font-weight: 800;
+    letter-spacing: -0.5px;
+    color: var(--text);
+  }
+  .brand-sub {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-3);
+    margin-top: 2px;
+    font-weight: 600;
+  }
+
+  .topbar-actions {
+    display: flex;
+    align-items: center;
+    gap: 8px;
+    flex-wrap: wrap;
+  }
+
+  .icon-btn, .ghost-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 14px;
+    background: transparent;
+    border: 1px solid var(--border-2);
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .icon-btn:hover, .ghost-btn:hover {
+    color: var(--text);
+    border-color: var(--text-2);
+  }
+  .icon-btn.active {
+    background: var(--brand-red-soft);
+    border-color: var(--brand-red);
+    color: var(--brand-red);
+  }
+
+  .primary-btn {
+    display: inline-flex;
+    align-items: center;
+    gap: 8px;
+    height: 38px;
+    padding: 0 16px;
+    background: var(--brand-red);
+    border: 1px solid var(--brand-red);
+    color: white;
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 700;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    transition: all 0.15s ease;
+  }
+  .primary-btn:hover { background: var(--accent-hover); border-color: var(--accent-hover); }
+
+  /* CLIENT INFO BAR */
+  .client-info {
+    display: none;
+    grid-template-columns: 1fr 1fr 1fr;
+    gap: 12px;
+    padding: 14px 18px;
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    margin-bottom: 16px;
+  }
+  body[data-mode="presentation"] .client-info { display: grid; }
+  @media (max-width: 700px) { .client-info { grid-template-columns: 1fr; } }
+  .client-info input {
+    height: 38px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 0 12px;
+    font-family: inherit;
+    font-size: 14px;
+    font-weight: 600;
+  }
+  .client-info input:focus { outline: none; border-color: var(--brand-red); }
+
+  /* ============= TABS ============= */
+  .tabs {
+    display: flex;
+    gap: 4px;
+    background: var(--bg-card);
+    padding: 6px;
+    border-radius: var(--radius-md);
+    border: 1px solid var(--border);
+    margin-bottom: 16px;
+    overflow-x: auto;
+  }
+  .tab {
+    flex: 1;
+    min-width: 130px;
+    padding: 10px 14px;
+    background: transparent;
+    border: none;
+    color: var(--text-2);
+    font-family: inherit;
+    font-size: 13px;
+    font-weight: 600;
+    cursor: pointer;
+    border-radius: var(--radius-sm);
+    transition: all 0.15s ease;
+    white-space: nowrap;
+  }
+  .tab:hover { color: var(--text); }
+  .tab.active {
+    background: var(--brand-red);
+    color: white;
+  }
+
+  .panel { display: none; }
+  .panel.active { display: block; }
+
+  /* ============= SECTIONS ============= */
+  .section {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 20px;
+    margin-bottom: 16px;
+  }
+  .section-title {
+    font-size: 12px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-2);
+    margin-bottom: 16px;
+  }
+  .section-title.with-action {
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+    flex-wrap: wrap;
+    gap: 10px;
+  }
+
+  /* INPUTS */
+  .input-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 14px; }
+  .input-grid.cols-2 { grid-template-columns: repeat(2, 1fr); }
+  @media (max-width: 700px) { .input-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .input-grid { grid-template-columns: 1fr; } }
+
+  .field { display: flex; flex-direction: column; gap: 6px; }
+  .field label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 1px;
+  }
+  .field input {
+    height: 40px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    color: var(--text);
+    padding: 0 12px;
+    font-size: 15px;
+    font-weight: 700;
+    font-family: inherit;
+    transition: border 0.15s ease;
+  }
+  .field input:focus { outline: none; border-color: var(--brand-red); }
+  .field .prefix-input { position: relative; }
+  .field .prefix-input::before {
+    content: attr(data-prefix);
+    position: absolute;
+    left: 12px;
+    top: 50%;
+    transform: translateY(-50%);
+    color: var(--text-3);
+    font-size: 13px;
+    font-weight: 600;
+    pointer-events: none;
+  }
+  .field .prefix-input input { padding-left: 36px; }
+
+  /* TOGGLES */
+  .toggles { display: flex; gap: 12px; margin-top: 16px; flex-wrap: wrap; }
+  .toggle {
+    display: flex;
+    align-items: center;
+    gap: 12px;
+    padding: 10px 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border-2);
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    user-select: none;
+  }
+  .toggle.active { border-color: var(--brand-red); }
+  .toggle-switch {
+    width: 36px; height: 20px;
+    background: var(--border-2);
+    border-radius: 20px;
+    position: relative;
+    transition: background 0.2s ease;
+    flex-shrink: 0;
+  }
+  .toggle-switch::after {
+    content: "";
+    position: absolute;
+    top: 2px; left: 2px;
+    width: 16px; height: 16px;
+    background: white;
+    border-radius: 50%;
+    transition: transform 0.2s ease;
+  }
+  .toggle.active .toggle-switch { background: var(--brand-red); }
+  .toggle.active .toggle-switch::after { transform: translateX(16px); }
+  .toggle-label { font-size: 13px; font-weight: 600; color: var(--text); }
+
+  .conditional {
+    display: none;
+    margin-top: 16px;
+    padding-top: 16px;
+    border-top: 1px solid var(--border);
+  }
+  .conditional.visible { display: block; }
+  .conditional-title {
+    font-size: 11px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--brand-red);
+    margin-bottom: 10px;
+  }
+
+  /* CARDS */
+  .cards-grid { display: grid; grid-template-columns: repeat(3, 1fr); gap: 12px; }
+  @media (max-width: 700px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+  @media (max-width: 500px) { .cards-grid { grid-template-columns: repeat(2, 1fr); } }
+
+  .card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .card-label {
+    font-size: 10px;
+    font-weight: 700;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    margin-bottom: 6px;
+  }
+  .card-value {
+    font-size: 22px;
+    font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    color: var(--text);
+    line-height: 1.1;
+    letter-spacing: -0.5px;
+  }
+  .card-sub { font-size: 11px; color: var(--text-3); margin-top: 4px; }
+  .card.accent { border-color: var(--brand-red); background: var(--brand-red-soft); }
+  .card.accent .card-value { color: var(--brand-red); }
+  .card.success .card-value { color: var(--success); }
+  .card.warning .card-value { color: var(--warning); }
+  .card.danger .card-value { color: var(--danger); }
+  .card.info .card-value { color: var(--info); }
+
+  /* COMPOSITION */
+  .composition {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 1px;
+    background: var(--border);
+    border-radius: var(--radius-md);
+    overflow: hidden;
+    margin-top: 12px;
+  }
+  @media (max-width: 600px) { .composition { grid-template-columns: 1fr; } }
+  .comp-item { background: var(--bg-input); padding: 14px 16px; }
+  .comp-label {
+    font-size: 11px; color: var(--text-2);
+    text-transform: uppercase; letter-spacing: 0.5px;
+    margin-bottom: 4px;
+  }
+  .comp-value {
+    font-size: 18px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+  }
+
+  /* TABLES */
+  .table-wrapper {
+    overflow-x: auto;
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+  }
+  table { width: 100%; border-collapse: collapse; font-size: 13px; }
+  th {
+    background: var(--bg-elevated);
+    padding: 10px 14px;
+    text-align: left;
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-2);
+    font-weight: 700;
+    border-bottom: 1px solid var(--border);
+  }
+  td {
+    padding: 12px 14px;
+    border-bottom: 1px solid var(--border);
+    color: var(--text);
+  }
+  tr:last-child td { border-bottom: none; }
+  td.metric { font-weight: 600; }
+  td.value { font-variant-numeric: tabular-nums; font-weight: 700; }
+  td.benchmark { color: var(--text-2); font-variant-numeric: tabular-nums; }
+
+  .tag {
+    display: inline-block;
+    padding: 3px 8px;
+    border-radius: 4px;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .tag.success { background: rgba(29, 158, 117, 0.15); color: var(--success); }
+  .tag.warning { background: rgba(186, 117, 23, 0.15); color: var(--warning); }
+  .tag.danger { background: rgba(163, 45, 45, 0.15); color: var(--danger); }
+  .tag.info { background: rgba(24, 95, 165, 0.15); color: var(--info); }
+
+  /* FUNNEL */
+  .funnel { display: flex; flex-direction: column; gap: 8px; }
+  .funnel-step {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    display: flex;
+    justify-content: space-between;
+    align-items: center;
+  }
+  .funnel-step .step-label {
+    font-size: 10px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-2);
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .funnel-step .step-value {
+    font-size: 22px; font-weight: 800;
+    font-variant-numeric: tabular-nums;
+    letter-spacing: -0.5px;
+  }
+  .funnel-step .step-rate {
+    font-size: 12px;
+    color: var(--text-3);
+    font-variant-numeric: tabular-nums;
+    font-weight: 600;
+  }
+  .funnel-bar {
+    height: 4px;
+    background: var(--border);
+    border-radius: 2px;
+    overflow: hidden;
+    margin-top: 4px;
+  }
+  .funnel-bar-fill {
+    height: 100%;
+    background: var(--brand-red);
+    border-radius: 2px;
+    transition: width 0.3s ease;
+  }
+
+  /* PROGRESS */
+  .progress { margin-bottom: 18px; }
+  .progress-header {
+    display: flex; justify-content: space-between; align-items: center;
+    margin-bottom: 6px;
+  }
+  .progress-label { font-size: 13px; font-weight: 600; }
+  .progress-value {
+    font-size: 13px; font-variant-numeric: tabular-nums; color: var(--text-2);
+  }
+  .progress-bar {
+    height: 12px;
+    background: var(--bg-input);
+    border-radius: 6px;
+    overflow: hidden;
+    border: 1px solid var(--border);
+  }
+  .progress-fill {
+    height: 100%;
+    border-radius: 6px;
+    transition: width 0.3s ease;
+  }
+  .progress-fill.success { background: var(--success); }
+  .progress-fill.warning { background: var(--warning); }
+  .progress-fill.danger { background: var(--danger); }
+
+  /* ALERTS */
+  .alert {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-left: 4px solid var(--brand-red);
+    border-radius: var(--radius-md);
+    padding: 14px 18px;
+    margin-bottom: 10px;
+  }
+  .alert.success { border-left-color: var(--success); background: rgba(29, 158, 117, 0.05); }
+  .alert.warning { border-left-color: var(--warning); background: rgba(186, 117, 23, 0.05); }
+  .alert.danger { border-left-color: var(--danger); background: rgba(163, 45, 45, 0.05); }
+  .alert.info { border-left-color: var(--info); background: rgba(24, 95, 165, 0.05); }
+  .alert-title { font-size: 14px; font-weight: 700; margin-bottom: 4px; }
+  .alert-text { font-size: 13px; color: var(--text-2); line-height: 1.5; }
+  .alert.success .alert-title { color: var(--success); }
+  .alert.warning .alert-title { color: var(--warning); }
+  .alert.danger .alert-title { color: var(--danger); }
+  .alert.info .alert-title { color: var(--info); }
+
+  .empty-state {
+    text-align: center; padding: 60px 20px; color: var(--text-2);
+  }
+  .empty-state .icon { font-size: 36px; margin-bottom: 12px; }
+  .empty-state .title {
+    font-size: 16px; font-weight: 700; color: var(--text); margin-bottom: 6px;
+  }
+  .empty-state .desc { font-size: 13px; }
+
+  /* SCENARIOS — ABA 4 */
+  .scenarios-controls {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+    margin-bottom: 20px;
+  }
+  @media (max-width: 800px) { .scenarios-controls { grid-template-columns: 1fr; } }
+  .scenario-control {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 14px 16px;
+  }
+  .scenario-control-title {
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    color: var(--text-2);
+    font-weight: 700;
+    margin-bottom: 10px;
+  }
+  .var-row {
+    display: grid;
+    grid-template-columns: 100px 1fr 80px;
+    gap: 10px;
+    align-items: center;
+    margin-bottom: 8px;
+  }
+  .var-row:last-child { margin-bottom: 0; }
+  .var-label {
+    font-size: 11px;
+    font-weight: 600;
+    color: var(--text-2);
+  }
+  .var-row input[type="range"] {
+    -webkit-appearance: none;
+    appearance: none;
+    height: 4px;
+    background: var(--border-2);
+    border-radius: 2px;
+    outline: none;
+  }
+  .var-row input[type="range"]::-webkit-slider-thumb {
+    -webkit-appearance: none;
+    appearance: none;
+    width: 16px; height: 16px;
+    background: var(--brand-red);
+    border-radius: 50%;
+    cursor: pointer;
+  }
+  .var-row input[type="range"]::-moz-range-thumb {
+    width: 16px; height: 16px;
+    background: var(--brand-red);
+    border-radius: 50%;
+    cursor: pointer;
+    border: none;
+  }
+  .var-value {
+    font-size: 12px;
+    font-weight: 700;
+    color: var(--text);
+    font-variant-numeric: tabular-nums;
+    text-align: right;
+  }
+
+  .scenarios-grid {
+    display: grid;
+    grid-template-columns: repeat(3, 1fr);
+    gap: 12px;
+  }
+  @media (max-width: 800px) { .scenarios-grid { grid-template-columns: 1fr; } }
+  .scenario-card {
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    padding: 18px;
+    position: relative;
+  }
+  .scenario-card.realista { border-color: var(--brand-red); }
+  .scenario-tag {
+    display: inline-block;
+    font-size: 10px;
+    font-weight: 700;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+    padding: 3px 8px;
+    border-radius: 4px;
+    margin-bottom: 10px;
+  }
+  .scenario-tag.conservador {
+    background: rgba(186, 117, 23, 0.15); color: var(--warning);
+  }
+  .scenario-tag.realista {
+    background: var(--brand-red); color: white;
+  }
+  .scenario-tag.otimista {
+    background: rgba(29, 158, 117, 0.15); color: var(--success);
+  }
+  .scenario-row {
+    display: flex;
+    justify-content: space-between;
+    align-items: baseline;
+    padding: 8px 0;
+    border-bottom: 1px solid var(--border);
+  }
+  .scenario-row:last-child { border-bottom: none; }
+  .scenario-row .label {
+    font-size: 11px;
+    color: var(--text-2);
+    text-transform: uppercase;
+    letter-spacing: 0.5px;
+  }
+  .scenario-row .value {
+    font-size: 15px;
+    font-weight: 700;
+    font-variant-numeric: tabular-nums;
+  }
+  .scenario-row.highlight .value {
+    font-size: 22px;
+    color: var(--brand-red);
+    letter-spacing: -0.5px;
+  }
+
+  /* MODAL */
+  .modal-overlay {
+    display: none;
+    position: fixed;
+    inset: 0;
+    background: rgba(0,0,0,0.7);
+    z-index: 100;
+    align-items: center;
+    justify-content: center;
+    padding: 20px;
+  }
+  .modal-overlay.open { display: flex; }
+  .modal {
+    background: var(--bg-card);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-lg);
+    padding: 24px;
+    max-width: 480px;
+    width: 100%;
+    box-shadow: var(--shadow);
+  }
+  .modal-title {
+    font-size: 18px;
+    font-weight: 800;
+    margin-bottom: 6px;
+  }
+  .modal-desc {
+    font-size: 13px;
+    color: var(--text-2);
+    margin-bottom: 18px;
+  }
+  .export-options {
+    display: flex;
+    flex-direction: column;
+    gap: 8px;
+    margin-bottom: 16px;
+  }
+  .export-option {
+    display: flex;
+    align-items: flex-start;
+    gap: 12px;
+    padding: 14px;
+    background: var(--bg-input);
+    border: 1px solid var(--border);
+    border-radius: var(--radius-md);
+    cursor: pointer;
+    text-align: left;
+    width: 100%;
+    font-family: inherit;
+    color: var(--text);
+    transition: all 0.15s;
+  }
+  .export-option:hover {
+    border-color: var(--brand-red);
+    background: var(--brand-red-soft);
+  }
+  .export-option-icon {
+    font-size: 22px;
+    flex-shrink: 0;
+  }
+  .export-option-title {
+    font-size: 14px;
+    font-weight: 700;
+    margin-bottom: 4px;
+  }
+  .export-option-desc {
+    font-size: 12px;
+    color: var(--text-2);
+  }
+  .modal-close {
+    background: transparent;
+    border: 1px solid var(--border-2);
+    color: var(--text-2);
+    padding: 8px 14px;
+    border-radius: var(--radius-sm);
+    cursor: pointer;
+    font-family: inherit;
+    font-size: 13px;
+    width: 100%;
+  }
+
+  /* PRESENTATION MODE — esconde elementos sensíveis */
+  body[data-mode="presentation"] .hide-in-presentation { display: none !important; }
+  body[data-mode="presentation"] .reset-btn { display: none; }
+
+  /* PRINT STYLES */
+  @media print {
+    body { background: white !important; color: var(--brand-black) !important; }
+    body * { color: var(--brand-black) !important; }
+    .topbar-actions, .tabs, .reset-btn, .modal-overlay, .toggles, .conditional { display: none !important; }
+    .panel { display: block !important; }
+    .panel.active { page-break-after: always; }
+    .section, .card, .scenario-card, .funnel-step, .alert {
+      background: white !important;
+      border: 1px solid #ccc !important;
+      page-break-inside: avoid;
+    }
+    .card.accent { background: #fff5f3 !important; border-color: var(--brand-red) !important; }
+    .card.accent .card-value { color: var(--brand-red) !important; }
+    .scenario-card.realista { border-color: var(--brand-red) !important; }
+    th { background: #f5f5f5 !important; }
+    .scenario-tag.realista { background: var(--brand-red) !important; color: white !important; }
+    .funnel-bar-fill { background: var(--brand-red) !important; }
+    .alert.success { border-left-color: var(--success) !important; }
+    .alert.warning { border-left-color: var(--warning) !important; }
+    .alert.danger { border-left-color: var(--danger) !important; }
+    .progress-fill.success { background: var(--success) !important; }
+    .progress-fill.warning { background: var(--warning) !important; }
+    .progress-fill.danger { background: var(--danger) !important; }
+    .tag { border: 1px solid currentColor; }
+    .tag.success { color: var(--success) !important; }
+    .tag.warning { color: var(--warning) !important; }
+    .tag.danger { color: var(--danger) !important; }
+  }
+
+  .footer {
+    text-align: center;
+    margin-top: 24px;
+    padding: 16px;
+    color: var(--text-3);
+    font-size: 11px;
+    text-transform: uppercase;
+    letter-spacing: 1.5px;
+  }
+  .footer .red { color: var(--brand-red); font-weight: 700; }
+</style>
+</head>
+<body data-theme="dark" data-mode="standard">
+
+<div class="app">
+
+  <!-- TOPBAR -->
+  <div class="topbar">
+    <div class="brand-block">
+      <div class="brand-logo">
+        <svg viewBox="0 0 32 32" fill="none">
+          <path d="M2 16L30 4L18 28L14 18L2 16Z" fill="#1a1a1a"/>
+          <path d="M14 18L18 28L30 4L14 18Z" fill="white"/>
+        </svg>
+      </div>
+      <div class="brand-text">
+        <div class="brand-name">Digital</div>
+        <div class="brand-sub">Empresa do Grupo GoX</div>
+      </div>
+    </div>
+
+    <div class="topbar-actions">
+      <button class="icon-btn" id="btn-theme" title="Alternar tema">
+        <span id="theme-icon">🌙</span>
+        <span id="theme-label">Escuro</span>
+      </button>
+      <button class="icon-btn" id="btn-presentation" title="Modo apresentação cliente">
+        <span>👥</span>
+        <span>Modo cliente</span>
+      </button>
+      <button class="primary-btn" id="btn-export">
+        <span>↓</span>
+        <span>Exportar relatório</span>
+      </button>
+    </div>
+  </div>
+
+  <!-- CLIENT INFO BAR (visible only in presentation mode) -->
+  <div class="client-info">
+    <input type="text" id="client-name" placeholder="Nome do cliente / projeto">
+    <input type="text" id="client-meta" placeholder="Período / Lançamento">
+    <input type="text" id="client-date" placeholder="Data do relatório">
+  </div>
+
+  <!-- TABS -->
+  <div class="tabs">
+    <button class="tab active" data-tab="projecao">📊 Projeção</button>
+    <button class="tab" data-tab="real">📈 Dados reais</button>
+    <button class="tab" data-tab="diagnostico">🩺 Diagnóstico</button>
+    <button class="tab" data-tab="cenarios">🎯 Cenários</button>
+  </div>
+
+  <!-- ABA 1 — PROJEÇÃO -->
+  <div class="panel active" id="panel-projecao">
+
+    <div class="section hide-in-presentation">
+      <div class="section-title">Inputs da projeção</div>
+      <div class="input-grid">
+        <div class="field">
+          <label>Quero investir</label>
+          <div class="prefix-input" data-prefix="R$">
+            <input type="number" id="p_investimento" placeholder="0,00" step="100" min="0">
+          </div>
+        </div>
+        <div class="field">
+          <label>Meta de vendas (un.)</label>
+          <input type="number" id="p_vendas" placeholder="0" step="1" min="0">
+        </div>
+        <div class="field">
+          <label>Valor do produto</label>
+          <div class="prefix-input" data-prefix="R$">
+            <input type="number" id="p_valor" placeholder="0,00" step="10" min="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="toggles">
+        <div class="toggle" id="toggle-bump">
+          <div class="toggle-switch"></div>
+          <div class="toggle-label">Tenho order bump</div>
+        </div>
+        <div class="toggle" id="toggle-upsell">
+          <div class="toggle-switch"></div>
+          <div class="toggle-label">Tenho upsell</div>
+        </div>
+      </div>
+
+      <div class="conditional" id="cond-bump">
+        <div class="conditional-title">Order bump</div>
+        <div class="input-grid cols-2">
+          <div class="field">
+            <label>Valor do bump</label>
+            <div class="prefix-input" data-prefix="R$">
+              <input type="number" id="p_bump_valor" placeholder="0,00" step="10" min="0">
+            </div>
+          </div>
+          <div class="field">
+            <label>Taxa de aceitação (%)</label>
+            <input type="number" id="p_bump_taxa" placeholder="20" step="1" min="0" max="100">
+          </div>
+        </div>
+      </div>
+
+      <div class="conditional" id="cond-upsell">
+        <div class="conditional-title">Upsell</div>
+        <div class="input-grid cols-2">
+          <div class="field">
+            <label>Valor do upsell</label>
+            <div class="prefix-input" data-prefix="R$">
+              <input type="number" id="p_upsell_valor" placeholder="0,00" step="10" min="0">
+            </div>
+          </div>
+          <div class="field">
+            <label>Taxa de aceitação (%)</label>
+            <input type="number" id="p_upsell_taxa" placeholder="10" step="1" min="0" max="100">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Resultado financeiro projetado</div>
+      <div class="cards-grid" id="proj-result-cards"></div>
+      <div id="proj-composition"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Métricas que você precisa atingir</div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Métrica</th>
+              <th>Precisa atingir</th>
+              <th>Benchmark</th>
+            </tr>
+          </thead>
+          <tbody id="proj-metrics-table"></tbody>
+        </table>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Funil projetado</div>
+      <div class="funnel" id="proj-funnel"></div>
+    </div>
+  </div>
+
+  <!-- ABA 2 — DADOS REAIS -->
+  <div class="panel" id="panel-real">
+    <div class="section">
+      <div class="section-title with-action">
+        <span>Dados reais da campanha</span>
+        <button class="ghost-btn reset-btn" onclick="resetReal()">Limpar dados</button>
+      </div>
+      <div class="input-grid">
+        <div class="field">
+          <label>Investimento realizado</label>
+          <div class="prefix-input" data-prefix="R$">
+            <input type="number" id="r_investimento" placeholder="0,00" step="100" min="0">
+          </div>
+        </div>
+        <div class="field">
+          <label>Impressões</label>
+          <input type="number" id="r_impressoes" placeholder="0" step="1000" min="0">
+        </div>
+        <div class="field">
+          <label>Cliques no link</label>
+          <input type="number" id="r_cliques" placeholder="0" step="10" min="0">
+        </div>
+        <div class="field">
+          <label>Visualizações de página</label>
+          <input type="number" id="r_visitas" placeholder="0" step="10" min="0">
+        </div>
+        <div class="field">
+          <label>Iniciaram checkout</label>
+          <input type="number" id="r_checkouts" placeholder="0" step="1" min="0">
+        </div>
+        <div class="field">
+          <label>Compras concluídas</label>
+          <input type="number" id="r_vendas" placeholder="0" step="1" min="0">
+        </div>
+      </div>
+
+      <div class="conditional" id="cond-bump-real">
+        <div class="conditional-title">Order bumps aceitos</div>
+        <div class="input-grid">
+          <div class="field">
+            <label>Quantidade aceita</label>
+            <input type="number" id="r_bumps" placeholder="0" step="1" min="0">
+          </div>
+        </div>
+      </div>
+
+      <div class="conditional" id="cond-upsell-real">
+        <div class="conditional-title">Upsells aceitos</div>
+        <div class="input-grid">
+          <div class="field">
+            <label>Quantidade aceita</label>
+            <input type="number" id="r_upsells" placeholder="0" step="1" min="0">
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Resultado financeiro real</div>
+      <div class="cards-grid" id="real-result-cards"></div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Comparação · Real vs Meta</div>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Métrica</th>
+              <th>Real</th>
+              <th>Meta projetada</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="real-comparison-table"></tbody>
+        </table>
+      </div>
+    </div>
+  </div>
+
+  <!-- ABA 3 — DIAGNÓSTICO -->
+  <div class="panel" id="panel-diagnostico">
+    <div id="diag-content"></div>
+  </div>
+
+  <!-- ABA 4 — CENÁRIOS -->
+  <div class="panel" id="panel-cenarios">
+    <div class="section hide-in-presentation">
+      <div class="section-title">Variáveis de simulação</div>
+      <div class="scenarios-controls">
+        <div class="scenario-control">
+          <div class="scenario-control-title">📉 Conservador</div>
+          <div class="var-row">
+            <span class="var-label">Investimento</span>
+            <input type="range" id="s1_invest" min="0" max="200000" step="500" value="20000">
+            <span class="var-value" id="s1_invest_v">R$ 20.000</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Conversão %</span>
+            <input type="range" id="s1_conv" min="1" max="20" step="0.5" value="3">
+            <span class="var-value" id="s1_conv_v">3,0%</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Bump %</span>
+            <input type="range" id="s1_bump" min="0" max="60" step="1" value="15">
+            <span class="var-value" id="s1_bump_v">15%</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Upsell %</span>
+            <input type="range" id="s1_upsell" min="0" max="40" step="1" value="5">
+            <span class="var-value" id="s1_upsell_v">5%</span>
+          </div>
+        </div>
+
+        <div class="scenario-control">
+          <div class="scenario-control-title" style="color: var(--brand-red);">🎯 Realista</div>
+          <div class="var-row">
+            <span class="var-label">Investimento</span>
+            <input type="range" id="s2_invest" min="0" max="200000" step="500" value="35000">
+            <span class="var-value" id="s2_invest_v">R$ 35.000</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Conversão %</span>
+            <input type="range" id="s2_conv" min="1" max="20" step="0.5" value="6">
+            <span class="var-value" id="s2_conv_v">6,0%</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Bump %</span>
+            <input type="range" id="s2_bump" min="0" max="60" step="1" value="25">
+            <span class="var-value" id="s2_bump_v">25%</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Upsell %</span>
+            <input type="range" id="s2_upsell" min="0" max="40" step="1" value="10">
+            <span class="var-value" id="s2_upsell_v">10%</span>
+          </div>
+        </div>
+
+        <div class="scenario-control">
+          <div class="scenario-control-title">📈 Otimista</div>
+          <div class="var-row">
+            <span class="var-label">Investimento</span>
+            <input type="range" id="s3_invest" min="0" max="200000" step="500" value="60000">
+            <span class="var-value" id="s3_invest_v">R$ 60.000</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Conversão %</span>
+            <input type="range" id="s3_conv" min="1" max="20" step="0.5" value="10">
+            <span class="var-value" id="s3_conv_v">10,0%</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Bump %</span>
+            <input type="range" id="s3_bump" min="0" max="60" step="1" value="35">
+            <span class="var-value" id="s3_bump_v">35%</span>
+          </div>
+          <div class="var-row">
+            <span class="var-label">Upsell %</span>
+            <input type="range" id="s3_upsell" min="0" max="40" step="1" value="15">
+            <span class="var-value" id="s3_upsell_v">15%</span>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <div class="section">
+      <div class="section-title">Comparação de cenários</div>
+      <div class="scenarios-grid" id="scenarios-output"></div>
+    </div>
+  </div>
+
+  <div class="footer">
+    Calculadora desenvolvida pela <span class="red">Digital</span> · Empresa do Grupo GoX
+  </div>
+</div>
+
+<!-- EXPORT MODAL -->
+<div class="modal-overlay" id="export-modal">
+  <div class="modal">
+    <div class="modal-title">Exportar relatório</div>
+    <div class="modal-desc">Escolha o formato de saída do relatório atual.</div>
+    <div class="export-options">
+      <button class="export-option" onclick="exportPDF()">
+        <span class="export-option-icon">📄</span>
+        <span>
+          <div class="export-option-title">Imprimir / Salvar como PDF</div>
+          <div class="export-option-desc">Abre janela de impressão. Escolha "Salvar como PDF" para gerar arquivo.</div>
+        </span>
+      </button>
+      <button class="export-option" onclick="exportLink()">
+        <span class="export-option-icon">🔗</span>
+        <span>
+          <div class="export-option-title">Compartilhar link</div>
+          <div class="export-option-desc">Gera link com todos os dados. Cliente abre no celular ou navegador.</div>
+        </span>
+      </button>
+      <button class="export-option" onclick="exportPNG()">
+        <span class="export-option-icon">🖼️</span>
+        <span>
+          <div class="export-option-title">Capturar como imagem (PNG)</div>
+          <div class="export-option-desc">Instruções para tirar screenshot da área visível.</div>
+        </span>
+      </button>
+    </div>
+    <button class="modal-close" onclick="closeModal()">Fechar</button>
+  </div>
+</div>
+
+<script>
+// ============= STATE =============
+const BENCHMARKS = { CPM: 25, CTR: 2, TPAGINA: 80, TCHECKOUT: 20, TCONVERSAO: 30 };
+const state = { bumpAtivo: false, upsellAtivo: false, proj: {}, real: {} };
+
+// ============= UTILS =============
+const fmtBRL = (v) => !isFinite(v) || isNaN(v) ? 'R$ 0,00' :
+  'R$ ' + v.toLocaleString('pt-BR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+const fmtBRLk = (v) => {
+  if (!isFinite(v) || isNaN(v)) return 'R$ 0';
+  if (v >= 1000000) return 'R$ ' + (v/1000000).toFixed(1).replace('.', ',') + 'M';
+  if (v >= 1000) return 'R$ ' + (v/1000).toFixed(1).replace('.', ',') + 'k';
+  return 'R$ ' + v.toFixed(0);
+};
+const fmtNum = (v, dec = 0) => !isFinite(v) || isNaN(v) ? '0' :
+  v.toLocaleString('pt-BR', { minimumFractionDigits: dec, maximumFractionDigits: dec });
+const fmtPct = (v, dec = 2) => !isFinite(v) || isNaN(v) ? '0%' :
+  v.toFixed(dec).replace('.', ',') + '%';
+const num = (id) => parseFloat(document.getElementById(id).value) || 0;
+
+// ============= TABS =============
+document.querySelectorAll('.tab').forEach(t => {
+  t.addEventListener('click', () => {
+    document.querySelectorAll('.tab').forEach(x => x.classList.remove('active'));
+    document.querySelectorAll('.panel').forEach(x => x.classList.remove('active'));
+    t.classList.add('active');
+    document.getElementById('panel-' + t.dataset.tab).classList.add('active');
+    if (t.dataset.tab === 'diagnostico') renderDiagnostico();
+    if (t.dataset.tab === 'cenarios') renderScenarios();
+  });
+});
+
+// ============= TOGGLES =============
+function setupToggle(toggleId, conditionalIds) {
+  const tog = document.getElementById(toggleId);
+  tog.addEventListener('click', () => {
+    tog.classList.toggle('active');
+    const isActive = tog.classList.contains('active');
+    if (toggleId === 'toggle-bump') state.bumpAtivo = isActive;
+    if (toggleId === 'toggle-upsell') state.upsellAtivo = isActive;
+    conditionalIds.forEach(cid => {
+      const el = document.getElementById(cid);
+      if (el) el.classList.toggle('visible', isActive);
+    });
+    calcAll();
+  });
+}
+setupToggle('toggle-bump', ['cond-bump', 'cond-bump-real']);
+setupToggle('toggle-upsell', ['cond-upsell', 'cond-upsell-real']);
+
+// ============= THEME =============
+document.getElementById('btn-theme').addEventListener('click', () => {
+  const isLight = document.body.dataset.theme === 'light';
+  document.body.dataset.theme = isLight ? 'dark' : 'light';
+  document.getElementById('theme-icon').textContent = isLight ? '🌙' : '☀️';
+  document.getElementById('theme-label').textContent = isLight ? 'Escuro' : 'Claro';
+});
+
+// ============= PRESENTATION MODE =============
+document.getElementById('btn-presentation').addEventListener('click', () => {
+  const isPres = document.body.dataset.mode === 'presentation';
+  document.body.dataset.mode = isPres ? 'standard' : 'presentation';
+  document.getElementById('btn-presentation').classList.toggle('active', !isPres);
+});
+
+// ============= EXPORT MODAL =============
+document.getElementById('btn-export').addEventListener('click', () => {
+  document.getElementById('export-modal').classList.add('open');
+});
+function closeModal() {
+  document.getElementById('export-modal').classList.remove('open');
+}
+document.getElementById('export-modal').addEventListener('click', (e) => {
+  if (e.target.id === 'export-modal') closeModal();
+});
+
+function exportPDF() {
+  closeModal();
+  setTimeout(() => window.print(), 100);
+}
+
+function exportLink() {
+  const data = {
+    p: ['p_investimento','p_vendas','p_valor','p_bump_valor','p_bump_taxa','p_upsell_valor','p_upsell_taxa']
+      .map(id => document.getElementById(id).value),
+    r: ['r_investimento','r_impressoes','r_cliques','r_visitas','r_checkouts','r_vendas','r_bumps','r_upsells']
+      .map(id => document.getElementById(id).value),
+    b: state.bumpAtivo, u: state.upsellAtivo,
+    c: [document.getElementById('client-name').value,
+        document.getElementById('client-meta').value,
+        document.getElementById('client-date').value]
+  };
+  const encoded = btoa(unescape(encodeURIComponent(JSON.stringify(data))));
+  const url = window.location.origin + window.location.pathname + '#data=' + encoded;
+
+  navigator.clipboard.writeText(url).then(() => {
+    alert('Link copiado para a área de transferência!\n\nCole no WhatsApp, e-mail ou onde quiser. Quem abrir verá os mesmos dados.');
+  }).catch(() => {
+    prompt('Copie o link abaixo:', url);
+  });
+  closeModal();
+}
+
+function exportPNG() {
+  closeModal();
+  alert('Para capturar como PNG:\n\n• Mac: Cmd + Shift + 4 → seleciona área\n• Windows: Win + Shift + S → seleciona área\n\nDica: ative o "Modo cliente" antes para esconder dados internos.');
+}
+
+// Load from URL hash
+function loadFromHash() {
+  if (!window.location.hash.startsWith('#data=')) return;
+  try {
+    const decoded = decodeURIComponent(escape(atob(window.location.hash.slice(6))));
+    const data = JSON.parse(decoded);
+    ['p_investimento','p_vendas','p_valor','p_bump_valor','p_bump_taxa','p_upsell_valor','p_upsell_taxa']
+      .forEach((id, i) => { if (data.p && data.p[i]) document.getElementById(id).value = data.p[i]; });
+    ['r_investimento','r_impressoes','r_cliques','r_visitas','r_checkouts','r_vendas','r_bumps','r_upsells']
+      .forEach((id, i) => { if (data.r && data.r[i]) document.getElementById(id).value = data.r[i]; });
+    if (data.b) document.getElementById('toggle-bump').click();
+    if (data.u) document.getElementById('toggle-upsell').click();
+    if (data.c) {
+      document.getElementById('client-name').value = data.c[0] || '';
+      document.getElementById('client-meta').value = data.c[1] || '';
+      document.getElementById('client-date').value = data.c[2] || '';
+    }
+  } catch(e) { console.warn('Could not parse data:', e); }
+}
+
+// ============= LISTENERS =============
+const projInputs = ['p_investimento','p_vendas','p_valor','p_bump_valor','p_bump_taxa','p_upsell_valor','p_upsell_taxa'];
+const realInputs = ['r_investimento','r_impressoes','r_cliques','r_visitas','r_checkouts','r_vendas','r_bumps','r_upsells'];
+projInputs.forEach(id => document.getElementById(id).addEventListener('input', calcAll));
+realInputs.forEach(id => document.getElementById(id).addEventListener('input', calcAll));
+
+// Scenarios listeners
+['s1','s2','s3'].forEach(s => {
+  ['invest','conv','bump','upsell'].forEach(v => {
+    const id = `${s}_${v}`;
+    document.getElementById(id).addEventListener('input', renderScenarios);
+  });
+});
+
+// ============= PROJEÇÃO =============
+function calcProjecao() {
+  const investimento = num('p_investimento');
+  const vendas = num('p_vendas');
+  const valor = num('p_valor');
+  const bumpValor = state.bumpAtivo ? num('p_bump_valor') : 0;
+  const bumpTaxa = state.bumpAtivo ? num('p_bump_taxa') : 0;
+  const upsellValor = state.upsellAtivo ? num('p_upsell_valor') : 0;
+  const upsellTaxa = state.upsellAtivo ? num('p_upsell_taxa') : 0;
+
+  const tPagina = BENCHMARKS.TPAGINA / 100;
+  const tCheckout = BENCHMARKS.TCHECKOUT / 100;
+  const tConversao = BENCHMARKS.TCONVERSAO / 100;
+  const ctr = BENCHMARKS.CTR / 100;
+  const taxaTotal = tPagina * tCheckout * tConversao;
+
+  const cliquesNec = vendas > 0 ? vendas / taxaTotal : 0;
+  const impNec = ctr > 0 ? cliquesNec / ctr : 0;
+  const visitasNec = cliquesNec * tPagina;
+  const checkoutsNec = visitasNec * tCheckout;
+
+  const receitaPrincipal = vendas * valor;
+  const receitaBump = vendas * (bumpTaxa / 100) * bumpValor;
+  const receitaUpsell = vendas * (upsellTaxa / 100) * upsellValor;
+  const faturamento = receitaPrincipal + receitaBump + receitaUpsell;
+  const lucro = faturamento - investimento;
+  const roas = investimento > 0 ? faturamento / investimento : 0;
+  const ticketMedio = vendas > 0 ? faturamento / vendas : 0;
+  const cpv = vendas > 0 ? investimento / vendas : 0;
+  const roi = investimento > 0 ? (lucro / investimento) * 100 : 0;
+  const cpmMax = impNec > 0 ? investimento / (impNec / 1000) : 0;
+  const cpcMax = cliquesNec > 0 ? investimento / cliquesNec : 0;
+  const bumpsNec = vendas * (bumpTaxa / 100);
+  const upsellsNec = vendas * (upsellTaxa / 100);
+
+  state.proj = { investimento, vendas, valor, bumpValor, bumpTaxa, upsellValor, upsellTaxa,
+    cliquesNec, impNec, visitasNec, checkoutsNec, receitaPrincipal, receitaBump, receitaUpsell,
+    faturamento, lucro, roas, ticketMedio, cpv, roi, cpmMax, cpcMax, bumpsNec, upsellsNec,
+    taxaTotal: taxaTotal * 100 };
+
+  renderProjecao();
+}
+
+function renderProjecao() {
+  const p = state.proj;
+  const cards = [
+    { label: 'Faturamento total', value: fmtBRL(p.faturamento), cls: 'accent' },
+    { label: 'Lucro projetado', value: fmtBRL(p.lucro), cls: p.lucro >= 0 ? 'success' : 'danger' },
+    { label: 'ROAS', value: p.roas.toFixed(2).replace('.', ',') + 'x', cls: 'info' },
+    { label: 'Ticket médio', value: fmtBRL(p.ticketMedio) },
+    { label: 'CPV máximo', value: fmtBRL(p.cpv), sub: 'Custo por venda' },
+    { label: 'ROI', value: fmtPct(p.roi, 1), cls: p.roi >= 0 ? 'success' : 'danger' }
+  ];
+  document.getElementById('proj-result-cards').innerHTML = cards.map(c => `
+    <div class="card ${c.cls || ''}">
+      <div class="card-label">${c.label}</div>
+      <div class="card-value">${c.value}</div>
+      ${c.sub ? `<div class="card-sub">${c.sub}</div>` : ''}
+    </div>`).join('');
+
+  const compEl = document.getElementById('proj-composition');
+  if (state.bumpAtivo || state.upsellAtivo) {
+    compEl.innerHTML = `
+      <div style="margin-top: 18px; font-size: 11px; text-transform: uppercase; letter-spacing: 1.5px; color: var(--text-2); font-weight: 700; margin-bottom: 8px;">Composição do faturamento</div>
+      <div class="composition">
+        <div class="comp-item"><div class="comp-label">Produto principal</div><div class="comp-value">${fmtBRL(p.receitaPrincipal)}</div></div>
+        ${state.bumpAtivo ? `<div class="comp-item"><div class="comp-label">Order bump (${fmtPct(p.bumpTaxa, 0)})</div><div class="comp-value">${fmtBRL(p.receitaBump)}</div></div>` : ''}
+        ${state.upsellAtivo ? `<div class="comp-item"><div class="comp-label">Upsell (${fmtPct(p.upsellTaxa, 0)})</div><div class="comp-value">${fmtBRL(p.receitaUpsell)}</div></div>` : ''}
+      </div>`;
+  } else { compEl.innerHTML = ''; }
+
+  const metrics = [
+    { metric: 'CPM máximo', need: fmtBRL(p.cpmMax), bench: fmtBRL(BENCHMARKS.CPM) },
+    { metric: 'CTR mínimo', need: fmtPct(BENCHMARKS.CTR), bench: '1,5% a 3%' },
+    { metric: 'CPC máximo', need: fmtBRL(p.cpcMax), bench: 'R$ 0,50 a R$ 1,50' },
+    { metric: 'Taxa de visualização da página', need: fmtPct(BENCHMARKS.TPAGINA, 0), bench: '70% a 85%' },
+    { metric: 'Taxa de visita ao checkout', need: fmtPct(BENCHMARKS.TCHECKOUT, 0), bench: '15% a 25%' },
+    { metric: 'Taxa de conversão do checkout', need: fmtPct(BENCHMARKS.TCONVERSAO, 0), bench: '20% a 40%' },
+    { metric: 'Taxa de conversão total da página', need: fmtPct(p.taxaTotal), bench: '3% a 6%' },
+    { metric: 'Cliques necessários', need: fmtNum(p.cliquesNec), bench: '—' },
+    { metric: 'CPV (custo por venda)', need: fmtBRL(p.cpv), bench: '—' }
+  ];
+  if (state.bumpAtivo) metrics.push({ metric: 'Order bumps necessários', need: fmtNum(p.bumpsNec), bench: `Taxa ${fmtPct(p.bumpTaxa, 0)}` });
+  if (state.upsellAtivo) metrics.push({ metric: 'Upsells necessários', need: fmtNum(p.upsellsNec), bench: `Taxa ${fmtPct(p.upsellTaxa, 0)}` });
+
+  document.getElementById('proj-metrics-table').innerHTML = metrics.map(m => `
+    <tr><td class="metric">${m.metric}</td><td class="value">${m.need}</td><td class="benchmark">${m.bench}</td></tr>`).join('');
+
+  const funnelSteps = [
+    { label: 'Impressões', value: p.impNec, rate: '100%' },
+    { label: 'Cliques no link', value: p.cliquesNec, rate: fmtPct(BENCHMARKS.CTR) + ' CTR' },
+    { label: 'Visitas à página', value: p.visitasNec, rate: fmtPct(BENCHMARKS.TPAGINA, 0) + ' dos cliques' },
+    { label: 'Checkouts iniciados', value: p.checkoutsNec, rate: fmtPct(BENCHMARKS.TCHECKOUT, 0) + ' das visitas' },
+    { label: 'Vendas', value: p.vendas, rate: fmtPct(BENCHMARKS.TCONVERSAO, 0) + ' dos checkouts' }
+  ];
+  document.getElementById('proj-funnel').innerHTML = funnelSteps.map((s, i) => {
+    const next = funnelSteps[i+1];
+    const widthPct = next && s.value > 0 ? (next.value / s.value * 100) : 0;
+    return `
+    <div class="funnel-step">
+      <div>
+        <div class="step-label">${s.label}</div>
+        <div class="step-value">${fmtNum(s.value)}</div>
+      </div>
+      <div class="step-rate">${s.rate}</div>
+    </div>
+    ${next ? `<div class="funnel-bar"><div class="funnel-bar-fill" style="width: ${widthPct.toFixed(1)}%"></div></div>` : ''}`;
+  }).join('');
+}
+
+// ============= REAL =============
+function calcReal() {
+  const investimento = num('r_investimento');
+  const impressoes = num('r_impressoes');
+  const cliques = num('r_cliques');
+  const visitas = num('r_visitas');
+  const checkouts = num('r_checkouts');
+  const vendas = num('r_vendas');
+  const bumps = state.bumpAtivo ? num('r_bumps') : 0;
+  const upsells = state.upsellAtivo ? num('r_upsells') : 0;
+
+  const cpm = impressoes > 0 ? investimento / (impressoes / 1000) : 0;
+  const ctr = impressoes > 0 ? (cliques / impressoes) * 100 : 0;
+  const cpc = cliques > 0 ? investimento / cliques : 0;
+  const tPagina = cliques > 0 ? (visitas / cliques) * 100 : 0;
+  const tCheckout = visitas > 0 ? (checkouts / visitas) * 100 : 0;
+  const tConversao = checkouts > 0 ? (vendas / checkouts) * 100 : 0;
+  const tTotal = cliques > 0 ? (vendas / cliques) * 100 : 0;
+  const cpv = vendas > 0 ? investimento / vendas : 0;
+  const tBump = vendas > 0 ? (bumps / vendas) * 100 : 0;
+  const tUpsell = vendas > 0 ? (upsells / vendas) * 100 : 0;
+  const valor = num('p_valor');
+  const bumpValor = state.bumpAtivo ? num('p_bump_valor') : 0;
+  const upsellValor = state.upsellAtivo ? num('p_upsell_valor') : 0;
+  const receitaPrincipal = vendas * valor;
+  const receitaBump = bumps * bumpValor;
+  const receitaUpsell = upsells * upsellValor;
+  const faturamento = receitaPrincipal + receitaBump + receitaUpsell;
+  const lucro = faturamento - investimento;
+  const roas = investimento > 0 ? faturamento / investimento : 0;
+  const roi = investimento > 0 ? (lucro / investimento) * 100 : 0;
+
+  state.real = { investimento, impressoes, cliques, visitas, checkouts, vendas, bumps, upsells,
+    cpm, ctr, cpc, tPagina, tCheckout, tConversao, tTotal, cpv, tBump, tUpsell,
+    receitaPrincipal, receitaBump, receitaUpsell, faturamento, lucro, roas, roi };
+
+  renderReal();
+}
+
+function getStatusForGreater(real, meta, tolerance = 0.05) {
+  if (real >= meta * (1 - tolerance)) return { label: 'dentro', cls: 'success' };
+  if (real >= meta * 0.75) return { label: 'atenção', cls: 'warning' };
+  return { label: 'abaixo', cls: 'danger' };
+}
+function getStatusForLower(real, meta, tolerance = 0.05) {
+  if (real === 0 && meta > 0) return { label: 'sem dado', cls: 'info' };
+  if (real <= meta * (1 + tolerance)) return { label: 'dentro', cls: 'success' };
+  if (real <= meta * 1.25) return { label: 'atenção', cls: 'warning' };
+  return { label: 'acima', cls: 'danger' };
+}
+
+function renderReal() {
+  const r = state.real, p = state.proj;
+  const cards = [
+    { label: 'Vendas', value: fmtNum(r.vendas) },
+    { label: 'Faturamento total', value: fmtBRL(r.faturamento), cls: 'accent' },
+    { label: 'Lucro', value: fmtBRL(r.lucro), cls: r.lucro >= 0 ? 'success' : 'danger' },
+    { label: 'ROAS', value: r.roas.toFixed(2).replace('.', ',') + 'x', cls: 'info' },
+    { label: 'ROI', value: fmtPct(r.roi, 1), cls: r.roi >= 0 ? 'success' : 'danger' },
+    { label: 'CPV real', value: fmtBRL(r.cpv) }
+  ];
+  if (state.bumpAtivo) cards.push({ label: 'Receita de bumps', value: fmtBRL(r.receitaBump) });
+  if (state.upsellAtivo) cards.push({ label: 'Receita de upsells', value: fmtBRL(r.receitaUpsell) });
+
+  document.getElementById('real-result-cards').innerHTML = cards.map(c => `
+    <div class="card ${c.cls || ''}"><div class="card-label">${c.label}</div><div class="card-value">${c.value}</div></div>`).join('');
+
+  const rows = [
+    { metric: 'CPM', real: fmtBRL(r.cpm), meta: fmtBRL(BENCHMARKS.CPM), status: getStatusForLower(r.cpm, BENCHMARKS.CPM) },
+    { metric: 'CTR', real: fmtPct(r.ctr), meta: fmtPct(BENCHMARKS.CTR), status: getStatusForGreater(r.ctr, BENCHMARKS.CTR) },
+    { metric: 'CPC', real: fmtBRL(r.cpc), meta: fmtBRL(p.cpcMax), status: getStatusForLower(r.cpc, p.cpcMax) },
+    { metric: 'Taxa de página', real: fmtPct(r.tPagina), meta: fmtPct(BENCHMARKS.TPAGINA, 0), status: getStatusForGreater(r.tPagina, BENCHMARKS.TPAGINA) },
+    { metric: 'Taxa de checkout', real: fmtPct(r.tCheckout), meta: fmtPct(BENCHMARKS.TCHECKOUT, 0), status: getStatusForGreater(r.tCheckout, BENCHMARKS.TCHECKOUT) },
+    { metric: 'Taxa de conversão checkout', real: fmtPct(r.tConversao), meta: fmtPct(BENCHMARKS.TCONVERSAO, 0), status: getStatusForGreater(r.tConversao, BENCHMARKS.TCONVERSAO) },
+    { metric: 'Taxa de conversão total', real: fmtPct(r.tTotal), meta: fmtPct(p.taxaTotal || 0), status: getStatusForGreater(r.tTotal, p.taxaTotal || 0) },
+    { metric: 'CPV (custo por venda)', real: fmtBRL(r.cpv), meta: fmtBRL(p.cpv), status: getStatusForLower(r.cpv, p.cpv) }
+  ];
+  if (state.bumpAtivo) rows.push({ metric: 'Taxa de bump', real: fmtPct(r.tBump), meta: fmtPct(p.bumpTaxa, 0), status: getStatusForGreater(r.tBump, p.bumpTaxa) });
+  if (state.upsellAtivo) rows.push({ metric: 'Taxa de upsell', real: fmtPct(r.tUpsell), meta: fmtPct(p.upsellTaxa, 0), status: getStatusForGreater(r.tUpsell, p.upsellTaxa) });
+
+  document.getElementById('real-comparison-table').innerHTML = rows.map(row => `
+    <tr><td class="metric">${row.metric}</td><td class="value">${row.real}</td><td class="benchmark">${row.meta}</td><td><span class="tag ${row.status.cls}">${row.status.label}</span></td></tr>`).join('');
+}
+
+function resetReal() {
+  realInputs.forEach(id => { const el = document.getElementById(id); if (el) el.value = ''; });
+  calcAll();
+}
+
+// ============= DIAGNÓSTICO =============
+function renderDiagnostico() {
+  const r = state.real, p = state.proj;
+  const root = document.getElementById('diag-content');
+  const hasReal = r.investimento > 0 || r.vendas > 0;
+
+  if (!hasReal) {
+    root.innerHTML = `<div class="section"><div class="empty-state"><div class="icon">📊</div><div class="title">Nenhum dado real preenchido ainda</div><div class="desc">Vá para a aba "Dados reais" e preencha os campos da campanha em andamento para ver o diagnóstico.</div></div></div>`;
+    return;
+  }
+
+  const vendasPct = p.vendas > 0 ? (r.vendas / p.vendas) * 100 : 0;
+  const fatPct = p.faturamento > 0 ? (r.faturamento / p.faturamento) * 100 : 0;
+  const progressClass = (pct) => pct >= 90 ? 'success' : pct >= 50 ? 'warning' : 'danger';
+
+  const alerts = [];
+  if (p.vendas > 0) {
+    if (r.vendas >= p.vendas) {
+      alerts.push({ cls: 'success', title: '🎯 Meta de vendas atingida', text: `${fmtNum(r.vendas)} vendas realizadas (meta: ${fmtNum(p.vendas)}). Excelente performance.` });
+    } else {
+      const faltam = p.vendas - r.vendas;
+      const investAdic = r.cpv > 0 ? faltam * r.cpv : faltam * p.cpv;
+      alerts.push({ cls: 'warning', title: 'Faltam vendas para a meta', text: `Você está em ${fmtNum(r.vendas)} de ${fmtNum(p.vendas)} (${vendasPct.toFixed(1).replace('.', ',')}%). Faltam ${fmtNum(faltam)} vendas. Com o CPV atual, seria necessário investir mais ${fmtBRL(investAdic)} para atingir.` });
+    }
+  }
+  if (r.cpv > 0 && p.cpv > 0 && r.cpv > p.cpv * 1.05) {
+    const acima = ((r.cpv / p.cpv - 1) * 100).toFixed(1).replace('.', ',');
+    alerts.push({ cls: 'danger', title: 'CPV real acima do projetado', text: `CPV real ${fmtBRL(r.cpv)} está ${acima}% acima do CPV máximo ${fmtBRL(p.cpv)}. Cada venda está saindo mais cara do que o planejado.` });
+  }
+  if (r.cpm > 0 && r.cpm > BENCHMARKS.CPM * 1.25) alerts.push({ cls: 'warning', title: 'CPM alto', text: `CPM atual ${fmtBRL(r.cpm)} acima do benchmark ${fmtBRL(BENCHMARKS.CPM)}. Recomendação: testar novos criativos e públicos.` });
+  if (r.ctr > 0 && r.ctr < BENCHMARKS.CTR * 0.75) alerts.push({ cls: 'warning', title: 'CTR baixo', text: `CTR ${fmtPct(r.ctr)} abaixo do esperado (${fmtPct(BENCHMARKS.CTR)}). Recomendação: revisar headline, primeiro frame e gancho do criativo.` });
+  if (r.tPagina > 0 && r.tPagina < BENCHMARKS.TPAGINA * 0.75) alerts.push({ cls: 'warning', title: 'Taxa de visualização da página baixa', text: `Apenas ${fmtPct(r.tPagina, 0)} dos cliques chegam a ver a página. Verificar velocidade, mobile e redirects.` });
+  if (r.tCheckout > 0 && r.tCheckout < BENCHMARKS.TCHECKOUT * 0.75) alerts.push({ cls: 'warning', title: 'Taxa de checkout baixa', text: `Só ${fmtPct(r.tCheckout, 0)} das visitas iniciam checkout. Revisar CTA, oferta, prova social e clareza da página.` });
+  if (r.tConversao > 0 && r.tConversao < BENCHMARKS.TCONVERSAO * 0.75) alerts.push({ cls: 'warning', title: 'Conversão do checkout baixa', text: `Apenas ${fmtPct(r.tConversao, 0)} dos checkouts viram venda. Revisar meios de pagamento, garantia e fricção do formulário.` });
+  if (state.bumpAtivo && r.tBump > 0 && p.bumpTaxa > 0 && r.tBump < p.bumpTaxa * 0.75) alerts.push({ cls: 'warning', title: 'Taxa de aceitação do bump abaixo', text: `Bump em ${fmtPct(r.tBump, 1)}, abaixo da meta de ${fmtPct(p.bumpTaxa, 0)}. Recomendação: reposicionar a oferta do bump.` });
+  if (state.upsellAtivo && r.tUpsell > 0 && p.upsellTaxa > 0 && r.tUpsell < p.upsellTaxa * 0.75) alerts.push({ cls: 'warning', title: 'Taxa de aceitação do upsell abaixo', text: `Upsell em ${fmtPct(r.tUpsell, 1)}, abaixo da meta de ${fmtPct(p.upsellTaxa, 0)}. Revisar oferta, momento e ancoragem.` });
+  if (alerts.length === 0) alerts.push({ cls: 'success', title: '✅ Campanha dentro do esperado', text: 'Todas as métricas principais estão dentro dos limites projetados. Continue monitorando e escalando.' });
+
+  root.innerHTML = `
+    <div class="section">
+      <div class="section-title">Progresso da meta</div>
+      <div class="progress">
+        <div class="progress-header"><div class="progress-label">Vendas</div><div class="progress-value">${fmtNum(r.vendas)} / ${fmtNum(p.vendas)} · ${vendasPct.toFixed(1).replace('.', ',')}%</div></div>
+        <div class="progress-bar"><div class="progress-fill ${progressClass(vendasPct)}" style="width: ${Math.min(vendasPct, 100)}%"></div></div>
+      </div>
+      <div class="progress">
+        <div class="progress-header"><div class="progress-label">Faturamento</div><div class="progress-value">${fmtBRL(r.faturamento)} / ${fmtBRL(p.faturamento)} · ${fatPct.toFixed(1).replace('.', ',')}%</div></div>
+        <div class="progress-bar"><div class="progress-fill ${progressClass(fatPct)}" style="width: ${Math.min(fatPct, 100)}%"></div></div>
+      </div>
+    </div>
+    <div class="section">
+      <div class="section-title">O que está fora do esperado</div>
+      ${alerts.map(a => `<div class="alert ${a.cls}"><div class="alert-title">${a.title}</div><div class="alert-text">${a.text}</div></div>`).join('')}
+    </div>`;
+}
+
+// ============= CENÁRIOS =============
+function calcScenario(invest, convPct, bumpPct, upsellPct) {
+  const valor = num('p_valor') || 0;
+  const bumpValor = num('p_bump_valor') || 0;
+  const upsellValor = num('p_upsell_valor') || 0;
+
+  // assume mesmo benchmark (CTR 2%, página 80%, checkout 20%) para chegar até checkout
+  // taxa real de venda do checkout aqui é a "convPct" do produto principal
+  const tPagina = BENCHMARKS.TPAGINA / 100;
+  const tCheckout = BENCHMARKS.TCHECKOUT / 100;
+  const ctr = BENCHMARKS.CTR / 100;
+  const conv = convPct / 100;
+  const taxaTotal = tPagina * tCheckout * conv;
+
+  // Tendo investimento e CPM padrão, calcula impressões → cliques → vendas
+  const impressoes = invest / BENCHMARKS.CPM * 1000;
+  const cliques = impressoes * ctr;
+  const vendas = cliques * taxaTotal;
+
+  const recPrincipal = vendas * valor;
+  const recBump = state.bumpAtivo ? vendas * (bumpPct/100) * bumpValor : 0;
+  const recUpsell = state.upsellAtivo ? vendas * (upsellPct/100) * upsellValor : 0;
+  const faturamento = recPrincipal + recBump + recUpsell;
+  const lucro = faturamento - invest;
+  const roas = invest > 0 ? faturamento / invest : 0;
+  const cpv = vendas > 0 ? invest / vendas : 0;
+  const ticket = vendas > 0 ? faturamento / vendas : 0;
+
+  return { invest, convPct, bumpPct, upsellPct, vendas, faturamento, lucro, roas, cpv, ticket, recPrincipal, recBump, recUpsell };
+}
+
+function renderScenarios() {
+  // update all value displays
+  ['s1','s2','s3'].forEach(s => {
+    document.getElementById(`${s}_invest_v`).textContent = fmtBRLk(num(`${s}_invest`));
+    document.getElementById(`${s}_conv_v`).textContent = fmtPct(num(`${s}_conv`), 1);
+    document.getElementById(`${s}_bump_v`).textContent = num(`${s}_bump`) + '%';
+    document.getElementById(`${s}_upsell_v`).textContent = num(`${s}_upsell`) + '%';
+  });
+
+  const scenarios = [
+    { tag: 'conservador', label: 'Conservador', data: calcScenario(num('s1_invest'), num('s1_conv'), num('s1_bump'), num('s1_upsell')) },
+    { tag: 'realista', label: 'Realista', data: calcScenario(num('s2_invest'), num('s2_conv'), num('s2_bump'), num('s2_upsell')) },
+    { tag: 'otimista', label: 'Otimista', data: calcScenario(num('s3_invest'), num('s3_conv'), num('s3_bump'), num('s3_upsell')) }
+  ];
+
+  document.getElementById('scenarios-output').innerHTML = scenarios.map(s => `
+    <div class="scenario-card ${s.tag}">
+      <div class="scenario-tag ${s.tag}">${s.label}</div>
+      <div class="scenario-row highlight">
+        <span class="label">Faturamento</span>
+        <span class="value">${fmtBRL(s.data.faturamento)}</span>
+      </div>
+      <div class="scenario-row">
+        <span class="label">Vendas</span>
+        <span class="value">${fmtNum(Math.round(s.data.vendas))}</span>
+      </div>
+      <div class="scenario-row">
+        <span class="label">ROAS</span>
+        <span class="value">${s.data.roas.toFixed(2).replace('.', ',')}x</span>
+      </div>
+      <div class="scenario-row">
+        <span class="label">Lucro</span>
+        <span class="value" style="color: ${s.data.lucro >= 0 ? 'var(--success)' : 'var(--danger)'}">${fmtBRL(s.data.lucro)}</span>
+      </div>
+      <div class="scenario-row">
+        <span class="label">CPV</span>
+        <span class="value">${fmtBRL(s.data.cpv)}</span>
+      </div>
+      <div class="scenario-row">
+        <span class="label">Ticket médio</span>
+        <span class="value">${fmtBRL(s.data.ticket)}</span>
+      </div>
+      <div class="scenario-row">
+        <span class="label">Investimento</span>
+        <span class="value">${fmtBRL(s.data.invest)}</span>
+      </div>
+      <div class="scenario-row">
+        <span class="label">Conversão</span>
+        <span class="value">${fmtPct(s.data.convPct, 1)}</span>
+      </div>
+    </div>`).join('');
+}
+
+// ============= INIT =============
+function calcAll() { calcProjecao(); calcReal(); renderScenarios(); }
+loadFromHash();
+calcAll();
+</script>
+</body>
+</html>
